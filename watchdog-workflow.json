@@ -1,0 +1,173 @@
+{
+  "name": "Autonomous Security Watchdog",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a04c4c57-aa23-425f-afe3-bb0e4f1027f7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama3.2:1b\",\n  \"prompt\": \"You are a defensive security analyst. Analyze this scan and respond in this format: 'SEVERITY: <highest severity found> | SUMMARY: <one sentence about the most critical finding>'. Scan data: {{ $json.scanData }}\",\n  \"stream\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "0257420e-8ac3-4594-8cc6-ac8efa764d97",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0deec97c-e7a7-4f76-85b9-2e5efe9bb268",
+              "leftValue": "={{ $json.response}}",
+              "rightValue": "CRITICAL",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "c72fc74d-af38-4ae6-86bc-915782fe1e55",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d435aa3-d56e-4d89-98fd-17206dafbfb8",
+              "name": "alert",
+              "value": "=🚨 CRITICAL VULNERABILITY DETECTED! AI analysis: {{ $json.response }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "67ab57b6-18be-4162-b53a-920d2620963e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bdce6be0-0181-4c1a-b631-408243ba8d2f",
+              "name": "scanData",
+              "value": "Scan of webapp:latest. Findings: CVE-2024-3094 CRITICAL xz-utils backdoor allowing remote code execution; CVE-2023-44487 HIGH nginx denial of service; CVE-2023-0286 MEDIUM openssl type confusion; CVE-2021-3711 LOW openssl minor buffer overflow.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "61135c0f-29be-4d2c-b687-8c7ffe16df17",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "78cf6c7b-5b21-41f7-b1bb-5d5c99d2ddc4",
+  "meta": {
+    "instanceId": "cf51f66b5886e4415d906d0c2dd36c162342693754662f34cbb998f1110ea51b"
+  },
+  "nodeGroups": [],
+  "id": "LyLaFLGbSIKLieUE",
+  "tags": []
+}
